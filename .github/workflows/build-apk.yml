@@ -60,7 +60,7 @@ jobs:
           )
 
           if not spec or not spec.origin:
-              raise RuntimeError("Android Buildozer module not found")
+              raise RuntimeError("Buildozer Android module not found")
 
           path = Path(spec.origin)
           source = path.read_text()
@@ -69,8 +69,8 @@ jobs:
 
           new = """sorted(
               [v for v in available_v_build_tools
-               if "rc" not in v.lower()
-               and "preview" not in v.lower()]
+               if "rc" not in str(v).lower()
+               and "preview" not in str(v).lower()]
               or available_v_build_tools
           )[-1]"""
 
@@ -80,8 +80,8 @@ jobs:
               )
 
           path.write_text(source.replace(old, new))
-          print("Build Tools selection updated.")
 
+          print("Stable Build Tools selection configured!")
           PY
 
       - name: Configure Gemini API
