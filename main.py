@@ -1,4 +1,3 @@
-```python
 import os
 import sqlite3
 import threading
@@ -1485,4 +1484,3 @@ class NovaAIApp(App):
 
 if __name__ == "__main__":
     NovaAIApp().run()
-```
