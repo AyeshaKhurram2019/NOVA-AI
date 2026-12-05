@@ -16,7 +16,6 @@ jobs:
     runs-on: ubuntu-22.04
 
     steps:
-
       - name: Checkout Repository
         uses: actions/checkout@v4
 
@@ -34,7 +33,6 @@ jobs:
       - name: Install System Dependencies
         run: |
           sudo apt-get update
-
           sudo apt-get install -y \
             git zip unzip \
             autoconf libtool \
@@ -51,6 +49,41 @@ jobs:
           pip install Cython==0.29.34
           pip install buildozer
 
+      - name: Fix Build Tools Version Selection
+        run: |
+          python - <<'PY'
+          import importlib.util
+          from pathlib import Path
+
+          spec = importlib.util.find_spec(
+              "buildozer.targets.android"
+          )
+
+          if not spec or not spec.origin:
+              raise RuntimeError("Android Buildozer module not found")
+
+          path = Path(spec.origin)
+          source = path.read_text()
+
+          old = "sorted(available_v_build_tools)[-1]"
+
+          new = """sorted(
+              [v for v in available_v_build_tools
+               if "rc" not in v.lower()
+               and "preview" not in v.lower()]
+              or available_v_build_tools
+          )[-1]"""
+
+          if old not in source:
+              raise RuntimeError(
+                  "Build Tools selection pattern not found"
+              )
+
+          path.write_text(source.replace(old, new))
+          print("Build Tools selection updated.")
+
+          PY
+
       - name: Configure Gemini API
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -66,8 +99,7 @@ jobs:
         env:
           BUILDOZER_WARN_ON_ROOT: 0
         run: |
-          set -o pipefail
-          yes | buildozer android debug
+          buildozer android debug
 
       - name: Upload NovaAI APK
         uses: actions/upload-artifact@v4
