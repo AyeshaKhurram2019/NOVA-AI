@@ -56,7 +56,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           if [ -z "$GEMINI_API_KEY" ]; then
-            echo "GEMINI_API_KEY secret is missing!"
+            echo "Gemini API key is missing!"
             exit 1
           fi
 
@@ -66,7 +66,8 @@ jobs:
         env:
           BUILDOZER_WARN_ON_ROOT: 0
         run: |
-          buildozer android debug
+          set -o pipefail
+          yes | buildozer android debug
 
       - name: Upload NovaAI APK
         uses: actions/upload-artifact@v4
